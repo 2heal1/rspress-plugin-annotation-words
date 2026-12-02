@@ -17,11 +17,13 @@
   "files": [
     "src/*.js",
     "src/*.d.ts",
-    "src/*.css"
+    "src/*.css",
+    "src/assets"
   ],
   "scripts": {
     "build": "rspress build -c example/rspress.config.mjs",
     "example:dev": "rspress dev -c example/rspress.config.mjs",
+    "example:preview": "rspress preview -c example/rspress.config.mjs",
     "test": "rstest run"
   },
   "dependencies": {

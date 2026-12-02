@@ -21,16 +21,15 @@ export default function GlossaryTerm({ name, label, record }) {
   const rows = (kind, title) => {
     const items = entry.references?.filter(ref => ref.kind === kind);
     if (!items?.length) return null;
-    return element('section', { className: 'aw-resources' }, element('strong', null, title), items.map(({ title, url }) =>
-      element('a', { key: `${title}:${url}`, href: url.startsWith('/') ? withBase(url) : url }, title,
-        element('span', { 'aria-hidden': true }, kind === 'doc' ? '›' : '↗'))));
+    return element('section', { className: `aw-resources aw-${kind}` }, element('h4', null, title), element('ul', null, items.map(({ title, url }) =>
+      element('li', { key: `${title}:${url}` }, element('a', { href: url.startsWith('/') ? withBase(url) : url }, element('span', null, title))))));
   };
   return element(Fragment, null,
     element('button', getReferenceProps({ ref: refs.setReference, type: 'button', className: 'aw-term' }), label),
     open && element(FloatingPortal, null, element(FloatingFocusManager, { context, modal: false, initialFocus: -1 },
       element('div', getFloatingProps({ ref: refs.setFloating, style: floatingStyles, className: 'aw-card', 'aria-labelledby': titleId }),
         element('header', null, element('strong', { id: titleId }, name), entry.aliases?.length ? element('small', null, entry.aliases.join(' / ')) : null),
-        element('p', { className: 'aw-summary' }, entry.summary),
+        element('div', { className: 'aw-content' }, element('p', { className: 'aw-summary' }, entry.summary),
         entry.details && element('details', null, element('summary', null, zh ? '补充说明' : 'Details'), element(Suspense, { fallback: null }, element(Markdown, null, entry.details))),
-        rows('doc', zh ? '相关文档' : 'Documentation'), rows('resource', zh ? '外部资源' : 'Resources')))));
+        rows('doc', 'docs'), rows('resource', 'related links'))))));
 }

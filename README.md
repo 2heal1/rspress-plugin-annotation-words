@@ -65,7 +65,7 @@ pluginAnnotationWords({
 pnpm install
 pnpm example:dev  # 打开终端输出的地址，悬停“远程入口”或用 Tab 聚焦
 pnpm build
-# 查看 doc_build/index.md，或预览同目录的网页
+pnpm example:preview  # 访问 /docs/ 查看网页，/docs/index.md 查看同页 Markdown
 INLINE_TERMS=1 pnpm build
 pnpm test        # Rstest：匹配规则、卡片交互、真实示例构建产物
 ```
