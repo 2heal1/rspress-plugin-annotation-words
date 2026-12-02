@@ -42,6 +42,8 @@ export default defineConfig({
 
 默认 `reference` 模式下，正文中的 `[宿主](#glossary-宿主)` 对应文末的 `### glossary-宿主`，不插入 HTML。如果名称与已有标题冲突，链接和标题一起加上相同的数字后缀。支持标题锚点的 Markdown 阅读器可以直接跳转。文末按本页首次出现顺序收录词条，每个词条只列一次，包含摘要、别名、详情及资源。站内引用如有对应页面产物则指向 `.md`，外链保持不变。
 
+作者已有的行内链接和引用式链接优先：链接文字不再触发卡片或插入术语引用。同一词出现在链接外时仍然匹配。如果 `glossary-远程入口` 和 `glossary-远程入口-1` 已被本页标题占用，新词条使用 `glossary-远程入口-2`，不更改原有标题和链接。
+
 对于分段检索，可在词后插入摘要，同时保留文末详情：
 
 ```ts
@@ -67,7 +69,7 @@ pnpm example:dev  # 打开终端输出的地址，悬停“远程入口”或用
 pnpm build
 pnpm example:preview  # 访问 /docs/ 查看网页，/docs/index.md 查看同页 Markdown
 INLINE_TERMS=1 pnpm build
-pnpm test        # Rstest：匹配规则、卡片交互、真实示例构建产物
+pnpm test        # Rstest：匹配规则、卡片交互、最终 .md 的 markdownlint 检查和实际标题落点
 ```
 
 `example/` 中包含只有摘要的短词条、带文档和外链的丰富词条，以及与原文章节冲突的锚点示例。
