@@ -1,97 +1,71 @@
 # rspress-plugin-annotation-words
 
-A plugin for Rsoress to support annotation words.
+用一份 JSON 词库增强普通 `.md`：网页读者悬停、聚焦或轻点术语即可原地查看卡片；Agent 访问 Rspress 生成的页面 `.md` 时读到对应的结构化释义。不修改源文件，不需要在 Markdown 里写标记。
 
-## Examples
-[Repo](https://github.com/module-federation/core/blob/main/apps/website-new/rspress.config.ts#L75)
+## 接入 Rspress 2
 
-[Docs url](https://module-federation.io/guide/troubleshooting/runtime/RUNTIME-007.html)
+需要 `@rspress/core` 2.1.5 或更高的 2.x、React 19 及 Node.js 22.12+。不兼容旧版 Rspress 1 插件配置。安装本包后，在 `rspress.config.ts` 注册：
 
-![image](https://github.com/user-attachments/assets/5c2f7e87-6c87-473c-b02a-2000856f0105)
-
-## Install
-
-```bash
-# npm
-npm install rspress-plugin-annotation-words
-# yarn
-yarn add rspress-plugin-annotation-words
-# pnpm
-pnpm install rspress-plugin-annotation-words
-```
-
-## Usage
-
-```js
-import { defineConfig } from 'rspress/config';
-import { pluginAnnotationWords } from 'rspress-plugin-annotation-words'
-import path from 'path';
+```ts
+import { defineConfig } from '@rspress/core';
+import { pluginAnnotationWords } from 'rspress-plugin-annotation-words';
 
 export default defineConfig({
-  // ...
-  plugins:[pluginAnnotationWords({
-    wordsMapPath:'words-map.json'
-  })],
+  lang: 'zh',
+  llms: true,
+  plugins: [pluginAnnotationWords({ wordsMapPath: './words-map.json' })],
 });
 ```
 
-add `words-map.json` to `public` folder, the content is like this:
+`wordsMapPath` 相对于启动命令的工作目录，也可以是绝对路径。它是**构建输入**，不需要放进 `public`。修改词库后重新启动开发服务或重新构建。
+
 ```json
 {
-  "word":{
-    "id":"word",
-    "lang":{
-      "zh":{
-        "aliases":[
-          {"key":"word aliases"}
-        ],
-        "description":"描述",
-        "related_meta":{
-          "docs":[{
-            "id":"word-docs",
-            "title":"文档标题（通常用于 rspress 内部链接）",
-            "url":"/zh/configure/name.html#name"
-          }],
-          "links":[{
-            "id":"word-link",
-            "title":"外部链接",
-            "url":"https://github.com/2heal1/rspress-plugin-annotation-words"
-          }]
-        }
-      },
-      "en":{
-        "aliases":[
-          {"key":"word aliases"}
-        ],
-        "description":"word name",
-        "related_meta":{
-          "docs":[{
-            "id":"word-docs",
-            "title":"word title(usually used for rspress internal links)",
-            "url":"/en/configure/name.html#name"
-          }],
-          "links":[{
-            "id":"word-link",
-            "title":"external link",
-            "url":"https://github.com/2heal1/rspress-plugin-annotation-words"
-          }]
-        }
-      }
-    }
-  },
+  "远程入口": {
+    "summary": "远程模块对外暴露的入口文件",
+    "aliases": ["Remote Entry", "远程"],
+    "matchAliases": ["Remote Entry"],
+    "details": "常见文件名是 `remoteEntry.js`。",
+    "references": [
+      { "kind": "doc", "title": "入口配置", "url": "/guide/config" },
+      { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }
+    ]
+  }
 }
-
 ```
 
-## Options
+只有 `summary` 必填。`aliases` 只展示，不触发匹配；`matchAliases` 才会触发上述词条，因此“远程办公”不会被标为“远程入口”。按大小写精确匹配，重叠时取长词，英文词不嵌入其他英文单词。匹配段落、列表、引用、表格等正文文本，不处理标题、链接、代码和自定义 JSX 组件。
+
+在网页里，术语保留在原句中。卡片先展示词名、别名与摘要；`details` 支持 Markdown，默认折叠；`references` 按 `doc` / `resource` 分为可点击的资源行。无内容的部分不占位，`Esc` 关闭卡片。站内资源用不含部署 `base` 的站点绝对路径，外链用完整 HTTP(S) URL。
+
+## 页面 Markdown 导出
+
+默认 `reference` 模式下，源文件只写 `宿主先加载远程入口。`。构建后的 `.md` 中正文形如 `宿主先加载[远程入口](#术语远程入口)。`；文末按本页首次出现顺序追加 `## 本页术语`，每个词条只列一次，使用 `### 术语：远程入口` 标题并输出摘要、别名、详情及资源。锚点与已有标题冲突时自动区分。站内引用如有对应页面产物则指向 `.md`，外链保持不变。
+
+对于分段检索，可在词后插入摘要，同时保留文末详情：
 
 ```ts
-interface Options {
-  /**
-   * words map path
-   */
-  wordsMapPath:string;
-  ignoreWords?: string[];
-  ignorePaths?: RegExp[];
-}
+pluginAnnotationWords({
+  wordsMapPath: './words-map.json',
+  markdown: {
+    mode: 'inline',
+    formatAnnotation: ({ matchedText, name, entry, locale }) =>
+      locale.startsWith('zh')
+        ? `（${matchedText === name ? '' : `${name}：`}${entry.summary}）`
+        : ` (${entry.summary})`,
+  },
+});
 ```
+
+`formatAnnotation` 仅用于 `inline`；每次命中时返回**追加**的行内 Markdown，不必拼回原词。省略回调时默认添加括注，返回空字符串则不加括注。两种模式都只处理实际生成的页面 Markdown 资产；`llms.txt`、`llms-full.txt` 和静态目录里的原始 `.md` 不参与改写。没有命中的页面保持原样。关闭 SSG-MD 时仅网页卡片生效。
+
+## 本地示例
+
+```sh
+pnpm install
+pnpm build
+# 查看 doc_build/index.md，或预览同目录的网页
+INLINE_TERMS=1 pnpm build
+```
+
+`example/` 中包含只有摘要的短词条、带文档和外链的丰富词条，以及与原文章节冲突的锚点示例。

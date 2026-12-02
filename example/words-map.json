@@ -1,0 +1,13 @@
+{
+  "远程入口": {
+    "summary": "远程模块对外暴露的入口文件。",
+    "aliases": ["Remote Entry", "远程"],
+    "matchAliases": ["Remote Entry"],
+    "details": "常见文件名是 `remoteEntry.js`。\n\n**排查提示：** 即使状态码是 200，也要确认响应不是 HTML。",
+    "references": [
+      { "kind": "doc", "title": "入口配置", "url": "/config" },
+      { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }
+    ]
+  },
+  "宿主": { "summary": "发起模块加载的应用。" }
+}
