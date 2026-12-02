@@ -63,9 +63,11 @@ pluginAnnotationWords({
 
 ```sh
 pnpm install
+pnpm example:dev  # 打开终端输出的地址，悬停“远程入口”或用 Tab 聚焦
 pnpm build
 # 查看 doc_build/index.md，或预览同目录的网页
 INLINE_TERMS=1 pnpm build
+pnpm test        # Rstest：匹配规则、卡片交互、真实示例构建产物
 ```
 
 `example/` 中包含只有摘要的短词条、带文档和外链的丰富词条，以及与原文章节冲突的锚点示例。

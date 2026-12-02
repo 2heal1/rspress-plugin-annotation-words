@@ -5,10 +5,25 @@
   "author": "zhanghang <hanric.zhang@gmail.com>",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
-  "exports": { ".": { "types": "./src/index.d.ts", "import": "./src/index.js" } },
-  "files": ["src/*.js", "src/*.d.ts", "src/*.css"],
-  "scripts": { "build": "rspress build -c example/rspress.config.mjs" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/*.js",
+    "src/*.d.ts",
+    "src/*.css"
+  ],
+  "scripts": {
+    "build": "rspress build -c example/rspress.config.mjs",
+    "example:dev": "rspress dev -c example/rspress.config.mjs",
+    "test": "rstest run"
+  },
   "dependencies": {
     "@floating-ui/react": "^0.27.0",
     "github-slugger": "^2.0.0",
@@ -20,6 +35,18 @@
     "remark-stringify": "^11.0.0",
     "unified": "^11.0.5"
   },
-  "peerDependencies": { "@rspress/core": "^2.1.5", "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "devDependencies": { "@rspress/core": "2.1.5", "react": "^19.3.1", "react-dom": "^19.3.1" }
+  "peerDependencies": {
+    "@rspress/core": "^2.1.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@rspress/core": "2.1.5",
+    "@rstest/core": "^0.12.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "jsdom": "^26.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
 }
