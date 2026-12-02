@@ -3,6 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { expect, test } from '@rstest/core';
+import MarkdownIt from 'markdown-it';
+import { JSDOM } from 'jsdom';
 
 const requireFromRoot = createRequire(join(process.cwd(), 'package.json'));
 const rspress = join(dirname(requireFromRoot.resolve('@rspress/core/package.json')), 'bin/rspress.js');
@@ -24,8 +26,17 @@ test('reference build: real HTML triggers and an ordered, deduplicated Markdown 
   const { md, html, unmatched } = buildExample('reference');
   expect(html.match(/<button\b[^>]*>远程入口<\/button>/g)).toHaveLength(2);
   expect(html).toMatch(/<button\b[^>]*>Remote Entry<\/button>/);
-  expect(md).toContain('[远程入口](#术语远程入口-1)');
-  expect(md).toContain('[Remote Entry](#术语远程入口-1)');
+  const { document } = new JSDOM(new MarkdownIt({ html: true }).render(md)).window;
+  const references = [...document.querySelectorAll('a[href^="#"]')];
+  expect(references.map(ref => ref.textContent)).toEqual(['宿主', '远程入口', 'Remote Entry', '宿主', '远程入口']);
+  for (const ref of references) {
+    const id = decodeURIComponent(ref.hash.slice(1));
+    const targets = [...document.querySelectorAll('[id]')].filter(target => target.id === id);
+    expect(targets).toHaveLength(1);
+    const heading = targets[0].closest('p')?.nextElementSibling ?? targets[0].nextElementSibling;
+    expect(heading?.tagName).toBe('H3');
+    expect(heading.textContent).toBe(`术语：${ref.textContent === 'Remote Entry' ? '远程入口' : ref.textContent}`);
+  }
   expect(md.match(/^### .+$/gm)).toEqual(['### 术语：宿主', '### 术语：远程入口']);
   expect(md).toContain('`远程入口`、[远程入口](/docs/config.md) 或远程办公');
   expect(md).toContain('[入口配置](/docs/config.md)');

@@ -17,6 +17,11 @@ export function exportPage(source, { dictionary, match, options, locale, resolve
   const slugger = new GithubSlugger();
   function reserve(node) {
     if (node.type === 'heading') slugger.slug(toString(node));
+    if (node.type === 'html') {
+      for (const attr of node.value.matchAll(/\s(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+        slugger.slug(attr[1] ?? attr[2] ?? attr[3]);
+      }
+    }
     node.children?.forEach(reserve);
   }
   reserve(tree);
@@ -28,7 +33,6 @@ export function exportPage(source, { dictionary, match, options, locale, resolve
     const entry = dictionary[name];
     if (!appendix.has(name)) {
       const title = `${zh ? '术语：' : 'Term: '}${name}`;
-      const anchor = slugger.slug(title);
       const nodes = [heading(3, title), paragraph(entry.summary)];
       if (entry.aliases?.length) nodes.push(paragraph(`${zh ? '别名：' : 'Aliases: '}${entry.aliases.join(zh ? '、' : ', ')}`));
       if (entry.details) nodes.push(...markdown.parse(entry.details).children);
@@ -39,7 +43,9 @@ export function exportPage(source, { dictionary, match, options, locale, resolve
           type: 'list', ordered: false, children: refs.map(ref => ({ type: 'listItem', children: [{ type: 'paragraph', children: [link(ref.title, resolveUrl(ref.url))] }] })),
         });
       }
-      nodes.slice(1).forEach(reserve);
+      nodes.forEach(reserve);
+      const anchor = slugger.slug(`glossary-${name}`);
+      if (options.mode !== 'inline') nodes.unshift({ type: 'html', value: `<a id="${anchor}"></a>` });
       appendix.set(name, { anchor, nodes });
     }
     if (options.mode !== 'inline') return [link(matchedText, `#${appendix.get(name).anchor}`)];
