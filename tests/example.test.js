@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { expect, test } from '@rstest/core';
-import MarkdownIt from 'markdown-it';
 import { JSDOM } from 'jsdom';
 
 const requireFromRoot = createRequire(join(process.cwd(), 'package.json'));
@@ -16,28 +15,39 @@ function buildExample(mode) {
       env: { ...process.env, EXAMPLE_OUT_DIR: output, INLINE_TERMS: mode === 'inline' ? '1' : '' },
     });
     const read = filename => readFileSync(join(output, filename), 'utf8');
-    return { html: read('index.html'), md: read('index.md'), unmatched: read('config.md') };
+    const md = read('index.md');
+    let rendered;
+    if (mode === 'reference') {
+      const input = join(output, 'reader-input');
+      mkdirSync(input);
+      writeFileSync(join(input, 'index.md'), md);
+      execFileSync(process.execPath, [rspress, 'build', relative(process.cwd(), input), '-c', 'tests/fixtures/reader.config.mjs'], {
+        env: { ...process.env, EXAMPLE_OUT_DIR: join(output, 'reader') },
+      });
+      rendered = read('reader/index.html');
+    }
+    return { html: read('index.html'), md, unmatched: read('config.md'), rendered };
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
 }
 
 test('reference build: real HTML triggers and an ordered, deduplicated Markdown glossary', () => {
-  const { md, html, unmatched } = buildExample('reference');
+  const { md, html, unmatched, rendered } = buildExample('reference');
   expect(html.match(/<button\b[^>]*>远程入口<\/button>/g)).toHaveLength(2);
   expect(html).toMatch(/<button\b[^>]*>Remote Entry<\/button>/);
-  const { document } = new JSDOM(new MarkdownIt({ html: true }).render(md)).window;
-  const references = [...document.querySelectorAll('a[href^="#"]')];
+  expect(md).not.toMatch(/<a\b/i);
+  const { document } = new JSDOM(rendered).window;
+  const references = [...document.querySelectorAll('p a[href^="#"]')];
   expect(references.map(ref => ref.textContent)).toEqual(['宿主', '远程入口', 'Remote Entry', '宿主', '远程入口']);
   for (const ref of references) {
     const id = decodeURIComponent(ref.hash.slice(1));
     const targets = [...document.querySelectorAll('[id]')].filter(target => target.id === id);
     expect(targets).toHaveLength(1);
-    const heading = targets[0].closest('p')?.nextElementSibling ?? targets[0].nextElementSibling;
-    expect(heading?.tagName).toBe('H3');
-    expect(heading.textContent).toBe(`术语：${ref.textContent === 'Remote Entry' ? '远程入口' : ref.textContent}`);
+    expect(targets[0].tagName).toBe('H3');
+    expect(targets[0].nextElementSibling.textContent).toBe(ref.textContent === '宿主' ? '发起模块加载的应用。' : '远程模块对外暴露的入口文件。');
   }
-  expect(md.match(/^### .+$/gm)).toEqual(['### 术语：宿主', '### 术语：远程入口']);
+  expect(md.match(/^### .+$/gm)).toEqual(['### glossary-宿主', '### glossary-远程入口-1']);
   expect(md).toContain('`远程入口`、[远程入口](/docs/config.md) 或远程办公');
   expect(md).toContain('[入口配置](/docs/config.md)');
   expect(md).toContain('[Module Federation](https://module-federation.io/)');
