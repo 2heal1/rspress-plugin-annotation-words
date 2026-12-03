@@ -7,7 +7,7 @@ export function compileGlossary(dictionary) {
     if (!name.trim() || typeof entry?.summary !== 'string' || !entry.summary.trim()) {
       throw new Error(`Missing glossary name or summary: ${name}`);
     }
-    for (const field of ['aliases', 'matchAliases']) {
+    for (const field of ['aliases', 'matchAliases', 'exclude']) {
       if (entry[field] !== undefined && (!Array.isArray(entry[field]) || !entry[field].every(value => typeof value === 'string' && value.trim()))) {
         throw new Error(`Invalid ${field} for ${name}`);
       }

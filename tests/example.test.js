@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { expect, test } from '@rstest/core';
@@ -75,4 +75,43 @@ test('inline build: annotates the alias in place using the example formatter and
   expect(md).not.toContain('[Remote Entry](#');
   expect(md.match(/`remoteEntry\.js`/g)).toHaveLength(1);
   expect(md).toContain('[入口配置](/docs/config.md)');
+}, 60_000);
+
+test('one multilingual build applies the same page and entry decisions to HTML and Markdown', () => {
+  const site = mkdtempSync(join(process.cwd(), '.example-test-'));
+  const source = join(site, 'docs');
+  const output = join(site, 'dist');
+  const body = '# Test\n\nRemote Entry / host / 宿主\n';
+  try {
+    for (const lang of ['en', 'zh', 'es']) {
+      mkdirSync(join(source, lang), { recursive: true });
+      for (const page of ['index', 'config', 'api', 'off']) {
+        writeFileSync(join(source, lang, `${page}.md`), (page === 'off' ? '---\nannotationWords: false\n---\n' : '') + body);
+      }
+    }
+    execFileSync(process.execPath, [rspress, 'build', relative(process.cwd(), source), '-c', 'tests/fixtures/locales.config.mjs'], {
+      env: { ...process.env, EXAMPLE_OUT_DIR: output },
+    });
+    for (const [page, labels, summaries] of [
+      ['index', ['Remote Entry', 'host'], ['The entry file', 'The application']],
+      ['zh/index', ['Remote Entry', '宿主'], ['远程模块对外', '发起模块加载']],
+      ['zh/config', ['宿主'], ['发起模块加载']], ['es/index', [], []], ['zh/api', [], []], ['zh/off', [], []],
+    ]) {
+      const html = readFileSync(join(output, `${page}.html`), 'utf8');
+      const md = readFileSync(join(output, `${page}.md`), 'utf8');
+      expect([...new JSDOM(html).window.document.querySelectorAll('.aw-term')].map(node => node.textContent), page).toEqual(labels);
+      expect(Array.from(md.matchAll(/\[([^\]]+)\]\(#glossary-/g), match => match[1]), page).toEqual(labels);
+      expect(md.match(/^### glossary-/gm) ?? []).toHaveLength(labels.length);
+      for (const summary of summaries) expect(md).toContain(summary);
+      if (page === 'zh/index') expect(md).toContain('](/site/zh/config.md)');
+    }
+    const webOnly = join(site, 'web-only');
+    execFileSync(process.execPath, [rspress, 'build', relative(process.cwd(), source), '-c', 'tests/fixtures/locales.config.mjs'], {
+      env: { ...process.env, EXAMPLE_OUT_DIR: webOnly, WEB_ONLY: '1' },
+    });
+    expect(existsSync(join(webOnly, 'zh/index.md'))).toBe(false);
+    expect(readFileSync(join(webOnly, 'zh/index.html'), 'utf8')).toMatch(/<button\b[^>]*>宿主<\/button>/);
+  } finally {
+    rmSync(site, { recursive: true, force: true });
+  }
 }, 60_000);

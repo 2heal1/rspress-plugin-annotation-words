@@ -27,7 +27,7 @@
 
 ## 接入 Rspress 2
 
-需要 `@rspress/core` 2.1.5 或更高的 2.x、React 19 及 Node.js 22.12+。不兼容旧版 Rspress 1 插件配置。安装本包后，在 `rspress.config.ts` 注册：
+面向 Rspress 2（目标版本：`2.0.14`、`2.0.23`、`2.1.x`）。这些版本要求 Node.js 20.x 至少为 20.19，或使用 22.12+。插件兼容 React / React DOM 19（含 19.1）；两者应使用同一版本，并满足站点所用 Rspress 的要求。安装后，在 `rspress.config.ts` 注册：
 
 ```ts
 import { defineConfig } from '@rspress/core';
@@ -42,6 +42,20 @@ export default defineConfig({
 
 `wordsMapPath` 相对于启动命令的工作目录，也可以是绝对路径。它是**构建输入**，不需要放进 `public`。修改词库后重新启动开发服务或重新构建。
 
+多语言站点可以按 Rspress 的完整语言标识配置词典：
+
+```ts
+pluginAnnotationWords({
+  wordsMapPath: { en: './words-map.en.json', zh: './words-map.zh.json' },
+  exclude: ['/glossary', /^\/api(?:\/|$)/],
+  excludeReferencedDocs: true,
+});
+```
+
+未配置的语言（如 `pt-BR`）不做标注，不回退；传单个字符串则所有语言共用一份词典。非默认语言页面中的 `/guide/setup` 自动指向当前语言的指南。已有语言前缀、查询串和锚点会保留。站内路径不含部署 `base`。
+
+全局 `exclude` 跳过整页；词条的 `exclude` 只跳过该词及其匹配别名。字符串按完整路径匹配，`*` 匹配零个或多个字符（可跨目录）。匹配前去掉语言前缀、`.html` 和尾部 `/`；全局规则还可使用正则表达式。默认在词条自身站内 `doc` 引用的目标页跳过该词，`resource` 不触发自排除；可用 `excludeReferencedDocs: false` 关闭。在页面 YAML frontmatter 中设置 `annotationWords: false` 可跳过整页。以上规则同时适用于网页卡片、Markdown 正文和术语附录。
+
 ```json
 {
   "远程入口": {
@@ -49,6 +63,7 @@ export default defineConfig({
     "aliases": ["Remote Entry", "远程"],
     "matchAliases": ["Remote Entry"],
     "details": "常见文件名是 `remoteEntry.js`。",
+    "exclude": ["/guide/remote-entry*"],
     "references": [
       { "kind": "doc", "title": "入口配置", "url": "/guide/config" },
       { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }
