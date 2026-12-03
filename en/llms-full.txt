@@ -1,0 +1,29 @@
+---
+url: /rspress-plugin-annotation-words/en/config.md
+---
+
+> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/en/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/en/llms-full.txt.
+
+# Entry configuration
+
+Point the host at the script that exposes the remote module. Check that the URL returns JavaScript rather than an HTML fallback page.
+
+
+
+---
+url: /rspress-plugin-annotation-words/en/index.md
+---
+
+> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/en/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/en/llms-full.txt.
+
+# Loading remote modules
+
+The host loads the Remote Entry before it requests an exposed module.
+
+Hover over Remote Entry or focus it with the keyboard to see its definition. The exported Markdown uses the same glossary, so readers can look up the term without running JavaScript.
+
+## Troubleshooting
+
+A successful request does not always mean that a module loaded. Check the response body before changing the host configuration.
+
+

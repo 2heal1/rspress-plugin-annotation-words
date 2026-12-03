@@ -1,4 +1,4 @@
-> For AI agents: the complete documentation index is available at /docs/llms.txt, the full documentation bundle is available at /docs/llms-full.txt.
+> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/llms-full.txt.
 
 # 配置参考
 
