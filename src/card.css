@@ -1,9 +1,9 @@
 .aw-term { font: inherit; color: inherit; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px dotted var(--rp-c-gray, #999); cursor: pointer; }
-.aw-card { box-sizing: border-box; z-index: 100; width: min(320px, calc(100vw - 24px)); max-height: min(500px, calc(100dvh - 24px)); overflow: auto; overscroll-behavior: contain; border-radius: 16px; border: 1px solid var(--rp-c-gray-light-4, var(--rp-c-divider)); background-color: var(--rp-c-bg); color: var(--rp-c-text-1); font-size: 14px; line-height: 1.5; }
+.aw-card { box-sizing: border-box; z-index: 100; width: min(var(--aw-card-width, 320px), calc(100vw - 24px)); max-height: min(500px, calc(100dvh - 24px)); overflow: auto; overscroll-behavior: contain; border-radius: var(--aw-card-radius, 16px); border: 1px solid var(--aw-card-border, var(--rp-c-gray-light-4, var(--rp-c-divider))); background-color: var(--aw-card-bg, var(--rp-c-bg)); color: var(--aw-card-text, var(--rp-c-text-1)); font-size: 14px; line-height: 1.5; }
 .aw-card::-webkit-scrollbar { width: 8px; }
 .aw-card::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 10px; background: var(--rp-c-text-3) padding-box; }
-.aw-card header { box-sizing: border-box; min-height: 63px; padding: 20px 20px 10px; background: url('./assets/lm-min-ultra.png') no-repeat 0 0 / 100% 143px; }
-.dark .aw-card header { background: none; }
+.aw-card header { box-sizing: border-box; min-height: 63px; padding: 20px 20px 10px; background: var(--aw-card-header, url('./assets/lm-min-ultra.png') no-repeat 0 0 / 100% 143px); }
+.dark .aw-card header { background: var(--aw-card-header, none); }
 .aw-card header strong { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 500; line-height: 1.5; }
 .aw-card header small { display: block; font-size: 14px; line-height: 18px; color: #646a73; }
 .dark .aw-card header small { color: var(--rp-c-text-2); }

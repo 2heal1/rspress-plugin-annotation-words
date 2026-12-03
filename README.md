@@ -2,6 +2,24 @@
 
 用一份 JSON 词库增强普通 `.md`：网页读者悬停、聚焦或轻点术语即可原地查看卡片；Agent 访问 Rspress 生成的页面 `.md` 时读到对应的结构化释义。不修改源文件，不需要在 Markdown 里写标记。
 
+[在线体验](https://2heal1.github.io/rspress-plugin-annotation-words/) · [查看同一页完整的 Markdown 产物](https://2heal1.github.io/rspress-plugin-annotation-words/index.md) · [对照作者的源文件](example/docs/index.md)
+
+打开示例，悬停「远程入口」或用 Tab 聚焦它。网页展示卡片；同页 `.md` 中的 `Remote Entry` 和「远程入口」则链接到同一条定义。
+
+![悬停远程入口时展示别名、说明、文档和外部资源](example/glossary-card.png)
+
+生成的 Markdown 节选（原文已占用两个同名前缀标题，所以词条使用 `-2`）：
+
+```markdown
+[宿主](#glossary-宿主)先加载[远程入口](#glossary-远程入口-2)，再请求模块。
+
+## 本页术语
+
+### glossary-远程入口-2
+
+远程模块对外暴露的入口文件。
+```
+
 ## 接入 Rspress 2
 
 需要 `@rspress/core` 2.1.5 或更高的 2.x、React 19 及 Node.js 22.12+。不兼容旧版 Rspress 1 插件配置。安装本包后，在 `rspress.config.ts` 注册：
@@ -38,6 +56,26 @@ export default defineConfig({
 
 在网页里，术语保留在原句中。卡片先展示词名、别名与摘要；`details` 支持 Markdown，默认折叠；`references` 按 `doc` / `resource` 分为可点击的资源行。无内容的部分不占位，`Esc` 关闭卡片。站内资源用不含部署 `base` 的站点绝对路径，外链用完整 HTTP(S) URL。
 
+## 自定义卡片样式
+
+通过 Rspress 的 `globalStyles` 加载自己的 CSS，例如 `globalStyles: path.resolve('docs/overrides.css')`（`path` 来自 `node:path`）。卡片通过 Portal 挂在正文外，变量请定义在 `:root`、`.dark` 或 `.aw-card` 上，不要只定义在文章容器里：
+
+```css
+:root {
+  --aw-card-width: 360px;
+  --aw-card-radius: 10px;
+  --aw-card-header: linear-gradient(120deg, #eaf5ff, #fff);
+}
+.dark {
+  --aw-card-bg: #202431;
+  --aw-card-text: #f5f5f5;
+  --aw-card-border: #485066;
+  --aw-card-header: none;
+}
+```
+
+不配置时保留默认卡片外观。也可针对 `.aw-term`（正文触发词）或 `.aw-card .aw-summary`（卡片摘要）写 CSS；这些样式不会改变 Markdown 导出。
+
 ## 页面 Markdown 导出
 
 默认 `reference` 模式下，正文中的 `[宿主](#glossary-宿主)` 对应文末的 `### glossary-宿主`，不插入 HTML。如果名称与已有标题冲突，链接和标题一起加上相同的数字后缀。支持标题锚点的 Markdown 阅读器可以直接跳转。文末按本页首次出现顺序收录词条，每个词条只列一次，包含摘要、别名、详情及资源。站内引用如有对应页面产物则指向 `.md`，外链保持不变。
@@ -73,3 +111,18 @@ pnpm test        # Rstest：匹配规则、卡片交互、最终 .md 的 markdow
 ```
 
 `example/` 中包含只有摘要的短词条、带文档和外链的丰富词条，以及与原文章节冲突的锚点示例。
+
+## 更新线上示例（维护者）
+
+GitHub Pages 的发布源是独立的 `gh-pages` 分支。更新示例时，在项目根目录运行以下命令，把当前源码的构建结果同步到该分支；不需要提交 `doc_build/` 到源码分支。
+
+```sh
+out=$(mktemp -d)
+site=$(mktemp -d)
+EXAMPLE_OUT_DIR="$out" sh scripts/build-pages.sh
+git clone --single-branch --branch gh-pages "$(git remote get-url origin)" "$site"
+rsync -a --delete --exclude='.git' "$out/" "$site/"
+git -C "$site" add -A
+git -C "$site" commit -m 'Update glossary demo'
+git -C "$site" push origin gh-pages
+```
