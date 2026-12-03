@@ -1,4 +1,4 @@
-.aw-term { font: inherit; color: inherit; padding: 0; background: none; border: 0; text-decoration: underline dotted var(--rp-c-gray, #999) 1px; text-underline-offset: 3px; cursor: pointer; }
+.aw-term { font: inherit; color: inherit; padding: 0; background: none; border: 0; text-decoration: underline dotted var(--rp-c-gray, #999) 1px; text-underline-offset: 4px; cursor: pointer; }
 .aw-card { box-sizing: border-box; z-index: 100; width: min(var(--aw-card-width, 320px), calc(100vw - 24px)); max-height: min(500px, calc(100dvh - 24px)); overflow: auto; overscroll-behavior: contain; border-radius: var(--aw-card-radius, 16px); border: 1px solid var(--aw-card-border, var(--rp-c-gray-light-4, var(--rp-c-divider))); background-color: var(--aw-card-bg, var(--rp-c-bg)); color: var(--aw-card-text, var(--rp-c-text-1)); font-size: 14px; line-height: 1.5; }
 .aw-card::-webkit-scrollbar { width: 8px; }
 .aw-card::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 10px; background: var(--rp-c-text-3) padding-box; }
@@ -12,8 +12,8 @@
 .aw-card details { margin-bottom: 16px; }
 .aw-card summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
 .aw-card summary::-webkit-details-marker { display: none; }
-.aw-card summary::before { content: ''; width: 6px; height: 6px; flex: none; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.aw-card details[open] > summary::before { transform: rotate(135deg); }
+.aw-card summary::before { content: ''; width: 12px; height: 12px; flex: none; background-color: currentColor; mask: url('./assets/chevron.svg') center / contain no-repeat; }
+.aw-card details[open] > summary::before { transform: rotate(90deg); }
 .aw-card details p { margin-block: .5rem; }
 .aw-card details pre { overflow: auto; }
 .aw-card details code { background: var(--rp-c-bg-mute); padding: .1em .25em; border-radius: .2em; }
