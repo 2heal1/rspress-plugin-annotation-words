@@ -1,0 +1,12 @@
+{
+  "Remote Entry": {
+    "summary": "The entry file that exposes a remote module to its host.",
+    "aliases": ["Remote entry point"],
+    "details": "A common filename is `remoteEntry.js`. Even a successful HTTP response may contain HTML instead of JavaScript.",
+    "references": [
+      { "kind": "doc", "title": "Entry configuration", "url": "/config" },
+      { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }
+    ]
+  },
+  "host": { "summary": "The application that requests an exposed module." }
+}
