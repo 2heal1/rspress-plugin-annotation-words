@@ -2,7 +2,7 @@
 url: /rspress-plugin-annotation-words/config.md
 ---
 
-> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/llms-full.txt.
+> For AI agents: the complete documentation index is available at /docs/llms.txt, the full documentation bundle is available at /docs/llms-full.txt.
 
 # 配置参考
 
@@ -14,13 +14,13 @@ url: /rspress-plugin-annotation-words/config.md
 url: /rspress-plugin-annotation-words/index.md
 ---
 
-> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/llms-full.txt.
+> For AI agents: the complete documentation index is available at /docs/llms.txt, the full documentation bundle is available at /docs/llms-full.txt.
 
 # 模块加载
 
 宿主先加载远程入口，再请求模块。Remote Entry 是同一个词条，宿主可以再次使用远程入口。
 
-不要注解 `远程入口`、[远程入口](/rspress-plugin-annotation-words/config.md) 或远程办公。
+不要注解 `远程入口`、[远程入口](/docs/config.md) 或远程办公。
 
 ## glossary-远程入口
 
@@ -36,7 +36,7 @@ url: /rspress-plugin-annotation-words/index.md
 url: /rspress-plugin-annotation-words/links.md
 ---
 
-> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/llms-full.txt.
+> For AI agents: the complete documentation index is available at /docs/llms.txt, the full documentation bundle is available at /docs/llms-full.txt.
 
 # 已有链接
 

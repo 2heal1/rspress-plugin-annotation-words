@@ -1,10 +1,10 @@
-> For AI agents: the complete documentation index is available at /rspress-plugin-annotation-words/llms.txt, the full documentation bundle is available at /rspress-plugin-annotation-words/llms-full.txt.
+> For AI agents: the complete documentation index is available at /docs/llms.txt, the full documentation bundle is available at /docs/llms-full.txt.
 
 # 模块加载
 
 [宿主](#glossary-宿主)先加载[远程入口](#glossary-远程入口-2)，再请求模块。[Remote Entry](#glossary-远程入口-2) 是同一个词条，[宿主](#glossary-宿主)可以再次使用[远程入口](#glossary-远程入口-2)。
 
-不要注解 `远程入口`、[远程入口](/rspress-plugin-annotation-words/config.md) 或远程办公。
+不要注解 `远程入口`、[远程入口](/docs/config.md) 或远程办公。
 
 ## glossary-远程入口
 
