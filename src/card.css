@@ -7,7 +7,7 @@
 .aw-card header strong { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 500; line-height: 1.5; }
 .aw-card header small { display: block; font-size: 14px; line-height: 18px; color: #646a73; }
 .dark .aw-card header small { color: var(--rp-c-text-2); }
-.aw-content { padding: 0 20px 15px; overflow-wrap: anywhere; }
+.aw-content { padding: 12px 20px 15px; overflow-wrap: anywhere; }
 .aw-summary { margin: 0 0 20px; }
 .aw-card details { margin-bottom: 16px; }
 .aw-card summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
