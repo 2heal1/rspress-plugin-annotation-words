@@ -1,97 +1,129 @@
 # rspress-plugin-annotation-words
 
-A plugin for Rsoress to support annotation words.
+English · [简体中文](README.zh-CN.md)
 
-## Examples
-[Repo](https://github.com/module-federation/core/blob/main/apps/website-new/rspress.config.ts#L75)
+Define a term once in a JSON glossary. Readers can hover, focus, or tap the term to see its definition without leaving the page. Agents fetching the page as Markdown get the same definition without executing JavaScript. Authors write ordinary Markdown; the plugin never edits their source files.
 
-[Docs url](https://module-federation.io/guide/troubleshooting/runtime/RUNTIME-007.html)
+[Try the English demo](https://2heal1.github.io/rspress-plugin-annotation-words/en/) · [Read the exported Markdown](https://2heal1.github.io/rspress-plugin-annotation-words/en/index.md) · [Compare the source](example/en/docs/index.md)
 
-![image](https://github.com/user-attachments/assets/5c2f7e87-6c87-473c-b02a-2000856f0105)
+Hover over **Remote Entry** in the demo to see its definition, aliases, and related links:
 
-## Install
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="example/glossary-card-en-dark.png">
+  <img src="example/glossary-card-en.png" alt="The Remote Entry glossary card on the module loading page">
+</picture>
 
-```bash
-# npm
-npm install rspress-plugin-annotation-words
-# yarn
-yarn add rspress-plugin-annotation-words
-# pnpm
-pnpm install rspress-plugin-annotation-words
+Excerpt from the same page's Markdown export:
+
+```markdown
+The [host](#glossary-host) loads the [Remote Entry](#glossary-remote-entry) before it requests an exposed module.
+
+## Glossary
+
+### glossary-remote-entry
+
+The entry file that exposes a remote module to its host.
 ```
 
-## Usage
+## Set up Rspress 2
 
-```js
-import { defineConfig } from 'rspress/config';
-import { pluginAnnotationWords } from 'rspress-plugin-annotation-words'
-import path from 'path';
+Use `@rspress/core` 2.1.5 or later in the 2.x series, React 19, and Node.js 22.12+. The Rspress 1 configuration is not supported. After installing the plugin, register it in `rspress.config.ts`:
+
+```ts
+import { defineConfig } from '@rspress/core';
+import { pluginAnnotationWords } from 'rspress-plugin-annotation-words';
 
 export default defineConfig({
-  // ...
-  plugins:[pluginAnnotationWords({
-    wordsMapPath:'words-map.json'
-  })],
+  lang: 'en',
+  llms: true,
+  plugins: [pluginAnnotationWords({ wordsMapPath: './words-map.json' })],
 });
 ```
 
-add `words-map.json` to `public` folder, the content is like this:
+`wordsMapPath` is absolute or relative to the working directory. It is a build input, not a public asset. Restart the dev server or rebuild after editing it.
+
 ```json
 {
-  "word":{
-    "id":"word",
-    "lang":{
-      "zh":{
-        "aliases":[
-          {"key":"word aliases"}
-        ],
-        "description":"描述",
-        "related_meta":{
-          "docs":[{
-            "id":"word-docs",
-            "title":"文档标题（通常用于 rspress 内部链接）",
-            "url":"/zh/configure/name.html#name"
-          }],
-          "links":[{
-            "id":"word-link",
-            "title":"外部链接",
-            "url":"https://github.com/2heal1/rspress-plugin-annotation-words"
-          }]
-        }
-      },
-      "en":{
-        "aliases":[
-          {"key":"word aliases"}
-        ],
-        "description":"word name",
-        "related_meta":{
-          "docs":[{
-            "id":"word-docs",
-            "title":"word title(usually used for rspress internal links)",
-            "url":"/en/configure/name.html#name"
-          }],
-          "links":[{
-            "id":"word-link",
-            "title":"external link",
-            "url":"https://github.com/2heal1/rspress-plugin-annotation-words"
-          }]
-        }
-      }
-    }
-  },
+  "Remote Entry": {
+    "summary": "The entry file that exposes a remote module to its host.",
+    "aliases": ["Remote entry point"],
+    "matchAliases": ["Remote entry point"],
+    "details": "A common filename is `remoteEntry.js`.",
+    "references": [
+      { "kind": "doc", "title": "Entry configuration", "url": "/config" },
+      { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }
+    ]
+  }
 }
-
 ```
 
-## Options
+Only `summary` is required. `aliases` are display labels; only `matchAliases` opt additional phrases into matching. Matching is case-sensitive, prefers the longest match, and does not match English terms inside longer words. The plugin annotates prose, including lists, quotes and tables, but skips headings, links, code and custom JSX components.
+
+`details` accepts Markdown and starts collapsed. `references` groups documents and external resources into separate rows. Use site-root paths without the deployment base for internal links and full HTTP(S) URLs for external links. Empty sections are omitted. Press `Esc` to dismiss a card.
+
+## Style the cards
+
+Load your CSS with Rspress's `globalStyles`, for example `globalStyles: path.resolve('docs/overrides.css')`, with `path` imported from `node:path`. Cards render in a portal outside the article: set variables on `:root`, `.dark`, or `.aw-card`, not just the article container.
+
+```css
+:root {
+  --aw-card-width: 360px;
+  --aw-card-radius: 10px;
+  --aw-card-header: linear-gradient(120deg, #eaf5ff, #fff);
+}
+.dark {
+  --aw-card-bg: #202431;
+  --aw-card-text: #f5f5f5;
+  --aw-card-border: #485066;
+  --aw-card-header: none;
+}
+```
+
+With no overrides, the original card appearance is preserved. You can also target `.aw-term` (the trigger) and `.aw-card .aw-summary` (the definition). Styling does not change the Markdown export.
+
+## Export page Markdown
+
+The default `reference` mode links each match to a plain Markdown heading, such as `### glossary-remote-entry`. The appendix lists each matched term once, in first-appearance order. If an author already uses that heading, the plugin adds the same numeric suffix to the link and the generated heading. Existing inline and reference-style links retain their targets. Internal references point to `.md` when the target has a Markdown export; external URLs stay unchanged.
+
+For retrieval systems that read isolated chunks, use `inline` mode to append a definition at each match and keep the full details at the end:
 
 ```ts
-interface Options {
-  /**
-   * words map path
-   */
-  wordsMapPath:string;
-  ignoreWords?: string[];
-  ignorePaths?: RegExp[];
-}
+pluginAnnotationWords({
+  wordsMapPath: './words-map.json',
+  markdown: {
+    mode: 'inline',
+    formatAnnotation: ({ name, matchedText, entry }) =>
+      ` (${matchedText === name ? '' : `${name}: `}${entry.summary})`,
+  },
+});
+```
+
+The optional formatter receives `name`, `matchedText`, `entry`, and `locale`. Return only the inline Markdown to append, or an empty string to omit it. Without a formatter, the plugin adds a parenthetical summary. Both modes operate on generated page Markdown only: unmatched pages, static `.md` files, `llms.txt`, and `llms-full.txt` stay unchanged. With SSG-MD disabled, only the web cards are active.
+
+## Run the example locally
+
+```sh
+pnpm install
+EXAMPLE_LANG=en pnpm example:dev
+EXAMPLE_LANG=en pnpm build
+EXAMPLE_LANG=en pnpm example:preview
+EXAMPLE_LANG=en INLINE_TERMS=1 pnpm build
+pnpm test
+```
+
+Open `/docs/` for the page or `/docs/index.md` for the exported file. Omit `EXAMPLE_LANG=en` for the Chinese example.
+
+## Update the live examples (maintainers)
+
+GitHub Pages serves the `gh-pages` branch. Run the following from the repository root to publish both languages without committing build output to the source branch:
+
+```sh
+out=$(mktemp -d)
+site=$(mktemp -d)
+EXAMPLE_OUT_DIR="$out" sh scripts/build-pages.sh
+git clone --single-branch --branch gh-pages "$(git remote get-url origin)" "$site"
+rsync -a --delete --exclude='.git' "$out/" "$site/"
+git -C "$site" add -A
+git -C "$site" commit -m 'Update glossary demos'
+git -C "$site" push origin gh-pages
 ```
