@@ -27,7 +27,7 @@ The entry file that exposes a remote module to its host.
 
 ## Set up Rspress 2
 
-Use `@rspress/core` 2.1.5 or later in the 2.x series, React 19, and Node.js 22.12+. The Rspress 1 configuration is not supported. After installing the plugin, register it in `rspress.config.ts`:
+Use Rspress 2 (targets: `2.0.14`, `2.0.23`, and `2.1.x`). These releases require Node.js 20.19+ on the 20.x line, or 22.12+. The plugin works with React/React DOM 19, including 19.1; choose a matching pair supported by your Rspress release. Register the plugin in `rspress.config.ts`:
 
 ```ts
 import { defineConfig } from '@rspress/core';
@@ -42,6 +42,20 @@ export default defineConfig({
 
 `wordsMapPath` is absolute or relative to the working directory. It is a build input, not a public asset. Restart the dev server or rebuild after editing it.
 
+For a multilingual site, use a map keyed by the exact Rspress locale instead of a shared dictionary:
+
+```ts
+pluginAnnotationWords({
+  wordsMapPath: { en: './words-map.en.json', zh: './words-map.zh.json' },
+  exclude: ['/glossary', /^\/api(?:\/|$)/],
+  excludeReferencedDocs: true,
+});
+```
+
+An unlisted locale (for example `pt-BR`) gets no annotations; a single string still shares one dictionary across all locales. On a non-default language page, `/guide/setup` points to that language's guide. An explicit locale prefix, query, or fragment is preserved. Write internal paths without the deployment base.
+
+`exclude` skips entire pages; `exclude` on an entry skips only that term and its matching aliases. String rules match the whole path, with `*` matching zero or more characters (including `/`). Rules see paths without a locale prefix, `.html`, or trailing slash. Global rules also accept regular expressions. By default, an entry skips its own internal `doc` targets, but not `resource` targets; set `excludeReferencedDocs: false` to disable this. Set `annotationWords: false` in a page's YAML frontmatter to skip the entire page. All exclusions apply to both cards and Markdown, including the glossary appendix.
+
 ```json
 {
   "Remote Entry": {
@@ -49,6 +63,7 @@ export default defineConfig({
     "aliases": ["Remote entry point"],
     "matchAliases": ["Remote entry point"],
     "details": "A common filename is `remoteEntry.js`.",
+    "exclude": ["/guide/remote-entry*"],
     "references": [
       { "kind": "doc", "title": "Entry configuration", "url": "/config" },
       { "kind": "resource", "title": "Module Federation", "url": "https://module-federation.io/" }

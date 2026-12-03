@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "exports": {
     ".": {
@@ -38,7 +38,7 @@
     "unified": "^11.0.5"
   },
   "peerDependencies": {
-    "@rspress/core": "^2.1.5",
+    "@rspress/core": "^2.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
