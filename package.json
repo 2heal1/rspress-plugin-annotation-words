@@ -1,6 +1,6 @@
 {
   "name": "rspress-plugin-annotation-words",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compile glossary cards and annotated Markdown with Rspress.",
   "author": "zhanghang <hanric.zhang@gmail.com>",
   "license": "MIT",
