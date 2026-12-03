@@ -8,7 +8,10 @@ Define a term once in a JSON glossary. Readers can hover, focus, or tap the term
 
 Hover over **Remote Entry** in the demo to see its definition, aliases, and related links:
 
-![The Remote Entry glossary card on the module loading page](example/glossary-card-en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="example/glossary-card-en-dark.png">
+  <img src="example/glossary-card-en.png" alt="The Remote Entry glossary card on the module loading page">
+</picture>
 
 Excerpt from the same page's Markdown export:
 

@@ -8,7 +8,10 @@
 
 打开示例，悬停「远程入口」或用 Tab 聚焦它。网页展示卡片；同页 `.md` 中的 `Remote Entry` 和「远程入口」则链接到同一条定义。
 
-![英文示例：悬停 Remote Entry 时展示别名、说明、文档和外部资源](example/glossary-card-en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="example/glossary-card-en-dark.png">
+  <img src="example/glossary-card-en.png" alt="英文示例：悬停 Remote Entry 时展示别名、说明、文档和外部资源">
+</picture>
 
 生成的 Markdown 节选（原文已占用两个同名前缀标题，所以词条使用 `-2`）：
 
