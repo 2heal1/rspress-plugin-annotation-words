@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunkrspress_plugin_annotation_words=self.rspackChunkrspress_plugin_annotation_words||[]).push([["2g"],{IQ(){}}]);
