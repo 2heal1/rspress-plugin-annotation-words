@@ -1,5 +1,9 @@
 # rspress-plugin-annotation-words
 
+## 0.2.1
+
+- Add 12px of space between the glossary card header and its body text in both light and dark themes.
+
 ## 0.2.0
 
 - Use a shared glossary or configure `wordsMapPath` per locale. Pages without a configured glossary remain unannotated, and internal references follow the page language.
